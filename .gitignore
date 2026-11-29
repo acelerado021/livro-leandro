@@ -1,0 +1,9 @@
+# Nunca suba chaves para o Git
+.env
+.env.*
+!.env.example
+
+# Arquivos gerados
+node_modules/
+.vercel/
+.DS_Store
