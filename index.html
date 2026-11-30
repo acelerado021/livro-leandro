@@ -344,7 +344,7 @@ blockquote{margin:6px 0 20px;padding-left:16px;border-left:2px solid var(--ember
     <span class="lab">Convite</span>
     <h2>Leve A Forja para a sua igreja</h2>
     <p style="margin-top:16px;color:var(--mute)">Encontros de homens, conferências e treinamento de mentores. Envie o convite e o Leandro retorna para conversar.</p>
-    <button type="button" class="btn" id="openInv" aria-expanded="false" aria-controls="form">Convidar o Leandro</button>
+    <button type="button" class="btn" id="openInv" aria-expanded="false" aria-controls="form">Convidar Leandro Sulpino</button>
     <form id="form" hidden novalidate>
       <input type="text" name="site" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <h3 class="full fh">1. Dados da organização</h3>
@@ -445,7 +445,7 @@ $('checkout').addEventListener('submit',async e=>{
 const ret=new URLSearchParams(location.search).get('pagamento');
 if(ret==='sucesso')toast('Pagamento recebido! Obrigado pela compra. Você vai receber a confirmação por e-mail e, depois, o código de rastreio.');
 else if(ret==='falha')toast('O pagamento não foi concluído. Você pode tentar novamente.');
-$('openInv').onclick=()=>{const f=$('form'),open=f.hidden;f.hidden=!open;$('openInv').setAttribute('aria-expanded',open);$('openInv').textContent=open?'Fechar convite':'Convidar o Leandro';if(open)$('cv-ig').focus()};
+$('openInv').onclick=()=>{const f=$('form'),open=f.hidden;f.hidden=!open;$('openInv').setAttribute('aria-expanded',open);$('openInv').textContent=open?'Fechar convite':'Convidar Leandro Sulpino';if(open)$('cv-ig').focus()};
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();
   const f=e.target;
