@@ -58,7 +58,8 @@ module.exports = async (req, res) => {
               return res.status(200).json({ ok: true });
             }
           } catch (e) {
-            console.error('Não foi possível conferir o envio no Melhor Envio:', e.message);
+            // 404 = o envio ainda está só no carrinho (ainda não foi pago): segue normalmente.
+            if (!/404/.test(e.message)) console.error('Não foi possível conferir o envio no Melhor Envio:', e.message);
           }
         }
         if (m && envio.configurado()) {
