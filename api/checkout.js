@@ -112,7 +112,7 @@ module.exports = async (req, res) => {
     handle,
     items: itens,
     order_nsu: pedido,
-    redirect_url: `${site}/?pagamento=sucesso`,
+    redirect_url: `${site}/?pagamento=sucesso&ref=${encodeURIComponent(pedido)}`,
     customer: {
       name: String(c.nome).trim(),
       email: c.email,

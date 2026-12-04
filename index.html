@@ -443,6 +443,15 @@ $('checkout').addEventListener('submit',async e=>{
   }catch(err){$('msg').textContent=(err&&err.message)||'Não foi possível iniciar o pagamento. Tente novamente.';btn.disabled=false;btn.textContent=txt}
 });
 const ret=new URLSearchParams(location.search).get('pagamento');
+{
+  // Ao voltar da InfinitePay, o site também avisa o servidor do pagamento (ele confere tudo na InfinitePay antes de valer).
+  const qs=new URLSearchParams(location.search);
+  if(ret==='sucesso'&&qs.get('transaction_nsu')){
+    const corpo={order_nsu:qs.get('order_nsu'),transaction_nsu:qs.get('transaction_nsu'),invoice_slug:qs.get('slug')||qs.get('invoice_slug'),receipt_url:qs.get('receipt_url'),capture_method:qs.get('capture_method')};
+    fetch('/api/webhook?ref='+encodeURIComponent(qs.get('ref')||''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)}).catch(()=>{});
+  }
+  if(ret)try{history.replaceState(null,'',location.pathname+'#comprar')}catch(_){}
+}
 if(ret==='sucesso')toast('Pagamento recebido! Obrigado pela compra. Você vai receber a confirmação por e-mail e, depois, o código de rastreio.');
 else if(ret==='falha')toast('O pagamento não foi concluído. Você pode tentar novamente.');
 $('openInv').onclick=()=>{const f=$('form'),open=f.hidden;f.hidden=!open;$('openInv').setAttribute('aria-expanded',open);$('openInv').textContent=open?'Fechar convite':'Convidar Leandro Sulpino';if(open)$('cv-ig').focus()};

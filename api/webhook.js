@@ -6,7 +6,8 @@ const posvenda = require('../lib/posvenda');
 // então cada um é conferido na própria InfinitePay (payment_check) antes de valer.
 module.exports = async (req, res) => {
   try {
-    const b = req.body || {};
+    const b = { ...(req.query || {}), ...(req.body || {}) };
+    if (!b.invoice_slug && b.slug) b.invoice_slug = b.slug;
     // Nosso número de pedido vem no endereço do aviso (?ref=...). Se faltar, usa o do corpo.
     const ref = String((req.query && req.query.ref) || b.order_nsu || '');
     console.log('WEBHOOK RECEBIDO', ref, JSON.stringify(b).slice(0, 600));
@@ -47,6 +48,19 @@ module.exports = async (req, res) => {
         };
         // Paga e gera a etiqueta no Melhor Envio, se o envio foi colocado no carrinho.
         const m = /^LIVRO-\d+-([0-9a-f-]{36})$/i.exec(ref);
+        // O mesmo pagamento pode chegar duas vezes (aviso da InfinitePay e retorno do cliente ao site).
+        // Se o envio já saiu do carrinho do Melhor Envio, ele já foi processado: não repete etiqueta nem e-mails.
+        if (m && envio.configurado()) {
+          try {
+            const atual = await posvenda.buscarPedido(m[1]);
+            if (atual && atual.status && atual.status !== 'pending') {
+              console.log('PEDIDO JÁ PROCESSADO', ref, atual.status);
+              return res.status(200).json({ ok: true });
+            }
+          } catch (e) {
+            console.error('Não foi possível conferir o envio no Melhor Envio:', e.message);
+          }
+        }
         if (m && envio.configurado()) {
           try {
             pedido.etiqueta = await envio.pagarEGerar(m[1]);
