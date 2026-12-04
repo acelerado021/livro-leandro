@@ -9,6 +9,10 @@ module.exports = async (req, res) => {
     const b = req.body || {};
     // Nosso número de pedido vem no endereço do aviso (?ref=...). Se faltar, usa o do corpo.
     const ref = String((req.query && req.query.ref) || b.order_nsu || '');
+    console.log('WEBHOOK RECEBIDO', ref, JSON.stringify(b).slice(0, 600));
+    if (!(b.order_nsu && b.transaction_nsu && b.invoice_slug)) {
+      console.error('Webhook sem order_nsu, transaction_nsu ou invoice_slug: pagamento não conferido.');
+    }
     if (b.order_nsu && b.transaction_nsu && b.invoice_slug) {
       const r = await fetch('https://api.checkout.infinitepay.io/payment_check', {
         method: 'POST',
@@ -21,6 +25,9 @@ module.exports = async (req, res) => {
         }),
       });
       const p = await r.json();
+      if (!(p && p.success && p.paid)) {
+        console.error('InfinitePay não confirmou o pagamento', r.status, JSON.stringify(p));
+      }
 
       if (p && p.success && p.paid) {
         const pedido = {
